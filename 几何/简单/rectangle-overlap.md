@@ -1,0 +1,100 @@
+# 836. 矩形重叠
+
+几何 · 简单　|　[力扣原题](https://leetcode.cn/problems/rectangle-overlap/)　|　[返回本类目录](../README.md)
+
+## 题目
+
+<p>矩形以列表 <code>[x1, y1, x2, y2]</code> 的形式表示，其中 <code>(x1, y1)</code> 为左下角的坐标，<code>(x2, y2)</code> 是右上角的坐标。矩形的上下边平行于 x 轴，左右边平行于 y 轴。</p>
+
+<p>如果相交的面积为 <strong>正</strong> ，则称两矩形重叠。需要明确的是，只在角或边接触的两个矩形不构成重叠。</p>
+
+<p>给出两个矩形 <code>rec1</code> 和 <code>rec2</code> 。如果它们重叠，返回 <code>true</code>；否则，返回 <code>false</code> 。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">rec1 = [0,0,2,2], rec2 = [1,1,3,3]</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">true</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p>两个矩形在由 <code>(1,1)</code>、<code>(2,1)</code>、<code>(1,2)</code> 和 <code>(2,2)</code> 四个顶点围成的区域内重叠。</p>
+
+<p>该区域的面积大于零，因此两个矩形重叠。</p>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">rec1 = [0,0,1,1], rec2 = [1,0,2,1]</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">false</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p>两个矩形共用 <code>x = 1</code> 处的竖直边，但它们没有任何公共的内部区域。</p>
+
+<p>由于它们的交集面积为零，因此两个矩形不重叠。</p>
+</div>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">rec1 = [0,0,1,1], rec2 = [2,2,3,3]</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">false</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p>两个矩形完全分离。矩形 <code>rec1</code> 在 <code>x = 1</code> 和 <code>y = 1</code> 处结束，而矩形 <code>rec2</code> 从 <code>x = 2</code> 和 <code>y = 2</code> 处开始。</p>
+
+<p>因此，它们没有任何公共点，也就不存在重叠。</p>
+</div>
+&nbsp;
+
+<p><strong>提示：</strong></p>
+
+<ul>
+    <li><code>rec1.length == 4</code></li>
+    <li><code>rec2.length == 4</code></li>
+    <li><code>-10<sup>9</sup> &lt;= rec1[i], rec2[i] &lt;= 10<sup>9</sup></code></li>
+    <li><code>rec1</code> 和 <code>rec2</code> 表示一个面积不为零的有效矩形</li>
+</ul>
+
+## 解题思路
+
+**判断不重叠的情况**
+
+判断两个轴对齐矩形是否有正面积相交。直接描述相交区域的边界较繁，补集更干净：上下错开或左右错开则不相交。
+
+四个不等式任一成立即分离，对其取反便得到重叠判定。题目保证矩形面积非零，无需处理退化边。
+
+## 解题过程
+
+我们记矩形 $\textit{rec1}$ 的坐标点为 $(x_1, y_1, x_2, y_2)$，矩形 $\textit{rec2}$ 的坐标点为 $(x_3, y_3, x_4, y_4)$。
+
+那么当满足以下任一条件时，矩形 $\textit{rec1}$ 和 $\textit{rec2}$ 不重叠：
+
+- 满足 $y_3 \geq y_2$，即 $\textit{rec2}$ 在 $\textit{rec1}$ 的上方；
+- 满足 $y_4 \leq y_1$，即 $\textit{rec2}$ 在 $\textit{rec1}$ 的下方；
+- 满足 $x_3 \geq x_2$，即 $\textit{rec2}$ 在 $\textit{rec1}$ 的右方；
+- 满足 $x_4 \leq x_1$，即 $\textit{rec2}$ 在 $\textit{rec1}$ 的左方。
+
+当以上条件都不满足时，矩形 $\textit{rec1}$ 和 $\textit{rec2}$ 重叠。
+
+时间复杂度 $O(1)$，空间复杂度 $O(1)$。
+
+## TypeScript 答案
+
+```ts
+function isRectangleOverlap(rec1: number[], rec2: number[]): boolean {
+    const [x1, y1, x2, y2] = rec1;
+    const [x3, y3, x4, y4] = rec2;
+    return !(y3 >= y2 || y4 <= y1 || x3 >= x2 || x4 <= x1);
+}
+```
+
+题面与解法来源：[LeetCode Wiki · Doocs](https://github.com/doocs/leetcode/blob/2dd7e69d8815f946f1396285892a643343b461fe/solution/0800-0899/0836.Rectangle%20Overlap/README.md)。许可及改编说明见[来源说明](../../来源说明.md)。

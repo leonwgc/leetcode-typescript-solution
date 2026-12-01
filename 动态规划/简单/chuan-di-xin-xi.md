@@ -1,0 +1,79 @@
+# LCP 07. 传递信息
+
+动态规划 · 简单　|　[力扣原题](https://leetcode.cn/problems/chuan-di-xin-xi/)　|　[返回本类目录](../README.md)
+
+## 题目
+
+<p>小朋友 A 在和 ta 的小伙伴们玩传信息游戏，游戏规则如下：</p>
+
+<ol>
+    <li>有 n 名玩家，所有玩家编号分别为 0 ～ n-1，其中小朋友 A 的编号为 0</li>
+    <li>每个玩家都有固定的若干个可传信息的其他玩家（也可能没有）。传信息的关系是单向的（比如 A 可以向 B 传信息，但 B 不能向 A 传信息）。</li>
+    <li>每轮信息必须需要传递给另一个人，且信息可重复经过同一个人</li>
+</ol>
+
+<p>给定总玩家数 <code>n</code>，以及按 <code>[玩家编号,对应可传递玩家编号]</code> 关系组成的二维数组 <code>relation</code>。返回信息从小 A (编号 0 ) 经过 <code>k</code> 轮传递到编号为 n-1 的小伙伴处的方案数；若不能到达，返回 0。</p>
+
+<p><strong>示例 1：</strong></p>
+
+<blockquote>
+<p>输入：<code>n = 5, relation = [[0,2],[2,1],[3,4],[2,3],[1,4],[2,0],[0,4]], k = 3</code></p>
+
+<p>输出：<code>3</code></p>
+
+<p>解释：信息从小 A 编号 0 处开始，经 3 轮传递，到达编号 4。共有 3 种方案，分别是 0-&gt;2-&gt;0-&gt;4， 0-&gt;2-&gt;1-&gt;4， 0-&gt;2-&gt;3-&gt;4。</p>
+</blockquote>
+
+<p><strong>示例 2：</strong></p>
+
+<blockquote>
+<p>输入：<code>n = 3, relation = [[0,2],[2,1]], k = 2</code></p>
+
+<p>输出：<code>0</code></p>
+
+<p>解释：信息不能从小 A 处经过 2 轮传递到编号 2</p>
+</blockquote>
+
+<p><strong>限制：</strong></p>
+
+<ul>
+    <li><code>2 &lt;= n &lt;= 10</code></li>
+    <li><code>1 &lt;= k &lt;= 5</code></li>
+    <li><code>1 &lt;= relation.length &lt;= 90, 且 relation[i].length == 2</code></li>
+    <li><code>0 &lt;= relation[i][0],relation[i][1] &lt; n 且 relation[i][0] != relation[i][1]</code></li>
+</ul>
+
+## 解题思路
+
+**动态规划**
+
+$n\le 10$、 $k\le 5$，枚举所有长度为 $k$ 的传递序列可以接受，但同一「已走步数、当前所在玩家」会被反复访问。题目求的是方案数而非某条具体路径。
+
+为此令 $f[i][j]$ 表示走 $i$ 轮到达 $j$ 的方案数。初始仅 $f[0][0]=1$，每条有向边 $a\to b$ 将上一轮在 $a$ 的方案累加到本轮的 $b$。答案为 $f[k][n-1]$。
+
+## 解题过程
+
+我们定义 $f[i][j]$ 表示经过 $i$ 轮传递到编号 $j$ 的方案数，那么最终答案即为 $f[k][n-1]$。初始时 $f[0][0]=1$，其余均为 $0$。
+
+当 $i \gt 0$ 时，对于每个玩家 $b$，考虑所有传递到他的玩家 $a$，有 $f[i][b]=\sum_{a \to b} f[i-1][a]$，其中 $a \to b$ 表示所有满足 $a$ 可以传递到 $b$ 的玩家 $a$。
+
+最终答案即为 $f[k][n-1]$。
+
+时间复杂度 $O(km)$，空间复杂度 $O(kn)$。其中 $m$ 为 $\textit{relation}$ 的长度。
+
+## TypeScript 答案
+
+```ts
+function numWays(n: number, relation: number[][], k: number): number {
+    const f: number[][] = Array.from({ length: k + 1 }, () => Array(n).fill(0));
+    f[0][0] = 1;
+    for (let i = 1; i <= k; ++i) {
+        for (const [a, b] of relation) {
+            f[i][b] += f[i - 1][a];
+        }
+    }
+    return f[k][n - 1];
+}
+```
+
+题面与解法来源：[LeetCode Wiki · Doocs](https://github.com/doocs/leetcode/blob/2dd7e69d8815f946f1396285892a643343b461fe/lcp/LCP%2007.%20%E4%BC%A0%E9%80%92%E4%BF%A1%E6%81%AF/README.md)。许可及改编说明见[来源说明](../../来源说明.md)。

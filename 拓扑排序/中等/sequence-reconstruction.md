@@ -1,0 +1,113 @@
+# 444. 序列重建
+
+拓扑排序 · 中等 · 会员题　|　[力扣原题](https://leetcode.cn/problems/sequence-reconstruction/)　|　[返回本类目录](../README.md)
+
+## 题目
+
+<p>给定一个长度为 <code>n</code> 的整数数组 <code>nums</code> ，其中 <code>nums</code> 是范围为 <code>[1，n]</code> 的整数的排列。还提供了一个 2D 整数数组&nbsp;<code>sequences</code>&nbsp;，其中&nbsp;<code>sequences[i]</code>&nbsp;是&nbsp;<code>nums</code>&nbsp;的子序列。<br />
+检查 <code>nums</code> 是否是唯一的最短&nbsp;<strong>超序列</strong> 。最短 <strong>超序列</strong> 是 <strong>长度最短</strong> 的序列，并且所有序列&nbsp;<code>sequences[i]</code>&nbsp;都是它的子序列。对于给定的数组&nbsp;<code>sequences</code>&nbsp;，可能存在多个有效的 <strong>超序列</strong> 。</p>
+
+<ul>
+    <li>例如，对于&nbsp;<code>sequences = [[1,2],[1,3]]</code>&nbsp;，有两个最短的 <strong>超序列</strong> ，<code>[1,2,3]</code> 和 <code>[1,3,2]</code> 。</li>
+    <li>而对于&nbsp;<code>sequences = [[1,2],[1,3],[1,2,3]]</code>&nbsp;，唯一可能的最短 <strong>超序列</strong> 是 <code>[1,2,3]</code> 。<code>[1,2,3,4]</code> 是可能的超序列，但不是最短的。</li>
+</ul>
+
+<p><em>如果 <code>nums</code> 是序列的唯一最短 <strong>超序列</strong> ，则返回 <code>true</code> ，否则返回 <code>false</code> 。</em><br />
+<strong>子序列</strong> 是一个可以通过从另一个序列中删除一些元素或不删除任何元素，而不改变其余元素的顺序的序列。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [1,2,3], sequences = [[1,2],[1,3]]
+<strong>输出：</strong>false
+<strong>解释：</strong>有两种可能的超序列：[1,2,3]和[1,3,2]。
+序列 [1,2] 是[<u><strong>1,2</strong></u>,3]和[<u><strong>1</strong></u>,3,<u><strong>2</strong></u>]的子序列。
+序列 [1,3] 是[<u><strong>1</strong></u>,2,<u><strong>3</strong></u>]和[<u><strong>1,3</strong></u>,2]的子序列。
+因为 nums 不是唯一最短的超序列，所以返回false。
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [1,2,3], sequences = [[1,2]]
+<strong>输出：</strong>false
+<strong>解释：</strong>最短可能的超序列为 [1,2]。
+序列 [1,2] 是它的子序列：[<u><strong>1,2</strong></u>]。
+因为 nums 不是最短的超序列，所以返回false。
+</pre>
+
+<p><strong>示例 3：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [1,2,3], sequences = [[1,2],[1,3],[2,3]]
+<strong>输出：</strong>true
+<strong>解释：</strong>最短可能的超序列为[1,2,3]。
+序列 [1,2] 是它的一个子序列：[<strong>1,2</strong>,3]。
+序列 [1,3] 是它的一个子序列：[<u><strong>1</strong></u>,2,<u><strong>3</strong></u>]。
+序列 [2,3] 是它的一个子序列：[1,<u><strong>2,3</strong></u>]。
+因为 nums 是唯一最短的超序列，所以返回true。</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+    <li><code>n == nums.length</code></li>
+    <li><code>1 &lt;= n &lt;= 10<sup>4</sup></code></li>
+    <li><code>nums</code>&nbsp;是&nbsp;<code>[1, n]</code>&nbsp;范围内所有整数的排列</li>
+    <li><code>1 &lt;= sequences.length &lt;= 10<sup>4</sup></code></li>
+    <li><code>1 &lt;= sequences[i].length &lt;= 10<sup>4</sup></code></li>
+    <li><code>1 &lt;= sum(sequences[i].length) &lt;= 10<sup>5</sup></code></li>
+    <li><code>1 &lt;= sequences[i][j] &lt;= n</code></li>
+    <li><code>sequences</code>&nbsp;的所有数组都是 <strong>唯一 </strong>的</li>
+    <li><code>sequences[i]</code>&nbsp;是&nbsp;<code>nums</code> 的一个子序列</li>
+</ul>
+
+## 解题思路
+
+**拓扑排序**
+
+要判断 $\textit{nums}$ 是否为所有序列的唯一最短超序列。多个拓扑序意味着超序列不唯一。
+
+把每个 $\textit{seq}$ 的相邻对建成有向边并统计入度。队列里始终只能有一个入度为 $0$ 的点，才能逐步确定唯一顺序；一旦同时出现两个，返回失败。
+
+循环结束时队列为空则全部排出，顺序唯一。不必与 $\textit{nums}$ 逐位比较：唯一拓扑序若存在，只能是 $\textit{nums}$（题目保证 $\textit{nums}$ 是 $[1,n]$ 的排列且覆盖）。
+
+## 解题过程
+
+我们可以先遍历每个子序列 $\textit{seq}$，对于每个相邻的元素 $a$ 和 $b$，我们在 $a$ 和 $b$ 之间建立一条有向边 $a \to b$。同时统计每个节点的入度，最后将所有入度为 $0$ 的节点加入队列中。
+
+当队列中的节点个数等于 $1$ 时，我们取出队首节点 $i$，将 $i$ 从图中删除，并将 $i$ 的所有相邻节点的入度减 $1$。如果减 $1$ 后相邻节点的入度为 $0$，则将这些节点加入队列中。重复上述操作，直到队列的长度不为 $1$。此时判断队列是否为空，如果不为空，说明有多个最短超序列，返回 `false`；如果为空，说明只有一个最短超序列，返回 `true`。
+
+时间复杂度 $O(n + m)$，空间复杂度 $O(n + m)$。其中 $n$ 和 $m$ 分别是节点的个数和边的个数。
+
+## TypeScript 答案
+
+```ts
+function sequenceReconstruction(nums: number[], sequences: number[][]): boolean {
+    const n = nums.length;
+    const g: number[][] = Array.from({ length: n }, () => []);
+    const indeg: number[] = Array(n).fill(0);
+    for (const seq of sequences) {
+        for (let i = 1; i < seq.length; ++i) {
+            const [a, b] = [seq[i - 1] - 1, seq[i] - 1];
+            g[a].push(b);
+            ++indeg[b];
+        }
+    }
+    const q: number[] = indeg.map((v, i) => (v === 0 ? i : -1)).filter(v => v !== -1);
+    while (q.length === 1) {
+        const i = q.pop()!;
+        for (const j of g[i]) {
+            if (--indeg[j] === 0) {
+                q.push(j);
+            }
+        }
+    }
+    return q.length === 0;
+}
+```
+
+题面与解法来源：[LeetCode Wiki · Doocs](https://github.com/doocs/leetcode/blob/2dd7e69d8815f946f1396285892a643343b461fe/solution/0400-0499/0444.Sequence%20Reconstruction/README.md)。许可及改编说明见[来源说明](../../来源说明.md)。

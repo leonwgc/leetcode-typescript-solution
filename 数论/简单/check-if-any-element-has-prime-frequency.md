@@ -1,0 +1,105 @@
+# 3591. 检查元素频次是否为质数
+
+数论 · 简单　|　[力扣原题](https://leetcode.cn/problems/check-if-any-element-has-prime-frequency/)　|　[返回本类目录](../README.md)
+
+## 题目
+
+<p>给你一个整数数组 <code>nums</code>。</p>
+
+<p>如果数组中任一元素的&nbsp;<strong>频次&nbsp;</strong>是&nbsp;<strong>质数</strong>，返回 <code>true</code>；否则，返回 <code>false</code>。</p>
+
+<p>元素 <code>x</code> 的&nbsp;<strong>频次&nbsp;</strong>是它在数组中出现的次数。</p>
+
+<p>质数是一个大于 1 的自然数，并且只有两个因数：1 和它本身。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">nums = [1,2,3,4,5,4]</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">true</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p>数字 4 的频次是 2，而 2 是质数。</p>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">nums = [1,2,3,4,5]</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">false</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p>所有元素的频次都是 1。</p>
+</div>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">nums = [2,2,2,4,4]</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">true</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p>数字 2 和 4 的频次都是质数。</p>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+    <li><code>1 &lt;= nums.length &lt;= 100</code></li>
+    <li><code>0 &lt;= nums[i] &lt;= 100</code></li>
+</ul>
+
+## 解题思路
+
+**计数 + 判断质数**
+
+只需判断是否存在某个元素的出现次数为质数。先计数，再对频次做试除判质。
+
+频次不超过 $n$，试除到平方根即可。有一个质数频次则真，否则假。
+
+## 解题过程
+
+我们用一个哈希表 $\textit{cnt}$ 统计每个元素的频次。然后遍历 $\textit{cnt}$ 中的值，判断是否有质数，如果有则返回 `true`，否则返回 `false`。
+
+时间复杂度 $O(n \sqrt{M})$，空间复杂度 $O(n)$。其中 $n$ 是数组 $\textit{nums}$ 的长度，而 $M$ 是 $\textit{cnt}$ 中的最大值。
+
+## TypeScript 答案
+
+```ts
+function checkPrimeFrequency(nums: number[]): boolean {
+    const cnt: Record<number, number> = {};
+    for (const x of nums) {
+        cnt[x] = (cnt[x] || 0) + 1;
+    }
+    for (const x of Object.values(cnt)) {
+        if (isPrime(x)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function isPrime(x: number): boolean {
+    if (x < 2) {
+        return false;
+    }
+    for (let i = 2; i * i <= x; i++) {
+        if (x % i === 0) {
+            return false;
+        }
+    }
+    return true;
+}
+```
+
+题面与解法来源：[LeetCode Wiki · Doocs](https://github.com/doocs/leetcode/blob/2dd7e69d8815f946f1396285892a643343b461fe/solution/3500-3599/3591.Check%20if%20Any%20Element%20Has%20Prime%20Frequency/README.md)。许可及改编说明见[来源说明](../../来源说明.md)。

@@ -1,0 +1,141 @@
+# 3405. 统计恰好有 K 个相等相邻元素的数组数目
+
+组合数学 · 困难　|　[力扣原题](https://leetcode.cn/problems/count-the-number-of-arrays-with-k-matching-adjacent-elements/)　|　[返回本类目录](../README.md)
+
+## 题目
+
+<p>给你三个整数&nbsp;<code>n</code>&nbsp;，<code>m</code>&nbsp;，<code>k</code>&nbsp;。长度为&nbsp;<code>n</code>&nbsp;的&nbsp;<strong>好数组</strong>&nbsp;<code>arr</code>&nbsp;定义如下：</p>
+
+<ul>
+    <li><code>arr</code>&nbsp;中每个元素都在 <strong>闭 区间</strong>&nbsp;<code>[1, m]</code>&nbsp;中。</li>
+    <li><strong>恰好</strong>&nbsp;有&nbsp;<code>k</code>&nbsp;个下标&nbsp;<code>i</code>&nbsp;（其中&nbsp;<code>1 &lt;= i &lt; n</code>）满足&nbsp;<code>arr[i - 1] == arr[i]</code>&nbsp;。</li>
+</ul>
+
+<p>请你返回可以构造出的 <strong>好数组</strong>&nbsp;数目。</p>
+
+<p>由于答案可能会很大，请你将它对<strong>&nbsp;</strong><code>10<sup>9 </sup>+ 7</code>&nbsp;<strong>取余</strong>&nbsp;后返回。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>n = 3, m = 2, k = 1</span></p>
+
+<p><span class="example-io"><b>输出：</b>4</span></p>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+    <li>总共有 4 个好数组，分别是&nbsp;<code>[1, 1, 2]</code>&nbsp;，<code>[1, 2, 2]</code>&nbsp;，<code>[2, 1, 1]</code>&nbsp;和&nbsp;<code>[2, 2, 1]</code>&nbsp;。</li>
+    <li>所以答案为 4 。</li>
+</ul>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>n = 4, m = 2, k = 2</span></p>
+
+<p><span class="example-io"><b>输出：</b>6</span></p>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+    <li>好数组包括&nbsp;<code>[1, 1, 1, 2]</code>&nbsp;，<code>[1, 1, 2, 2]</code>&nbsp;，<code>[1, 2, 2, 2]</code>&nbsp;，<code>[2, 1, 1, 1]</code>&nbsp;，<code>[2, 2, 1, 1]</code>&nbsp;和&nbsp;<code>[2, 2, 2, 1]</code>&nbsp;。</li>
+    <li>所以答案为 6 。</li>
+</ul>
+</div>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>n = 5, m = 2, k = 0</span></p>
+
+<p><span class="example-io"><b>输出：</b>2</span></p>
+
+<p><b>解释：</b></p>
+
+<ul>
+    <li>好数组包括&nbsp;<code>[1, 2, 1, 2, 1]</code> 和&nbsp;<code>[2, 1, 2, 1, 2]</code>&nbsp;。</li>
+    <li>所以答案为 2 。</li>
+</ul>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+    <li><code>1 &lt;= n &lt;= 10<sup>5</sup></code></li>
+    <li><code>1 &lt;= m &lt;= 10<sup>5</sup></code></li>
+    <li><code>0 &lt;= k &lt;= n - 1</code></li>
+</ul>
+
+## 解题思路
+
+**组合数学 + 快速幂**
+
+$n,m\le 10^5$，无法枚举数组。长度为 $n$ 的数组有 $n-1$ 个相邻位置，其中恰好 $k$ 处相等，其余必须相异。
+
+相等位置把数组分成 $n-k$ 段常值块。块的划分相当于从 $n-1$ 个缝中选 $k$ 个「不切开」的位置，方案数为 $C_{n-1}^{k}$。
+
+第一段有 $m$ 种取值，其后每段只需与前一段不同，各有 $m-1$ 种。答案因此为 $C_{n-1}^{k}\cdot m\cdot(m-1)^{n-k-1}$。阶乘与逆元预处理后，组合数与快速幂即可在对数时间内求出。
+
+## 解题过程
+
+长度为 $n$ 的数组，一共有 $n - 1$ 个相邻元素对。我们需要从这 $n - 1$ 个相邻元素对中选出 $k$ 个，使得这 $k$ 个相邻元素对的两个元素相等，那么剩下的 $n - 1 - k$ 个相邻元素对的两个元素不相等。
+
+这相当于我们对数组进行 $n - 1 - k$ 次分割，得到 $n - k$ 个分段，每个分段子数组中的元素都相等，分割方案为 $C_{n - 1}^{n - 1 - k} = C_{n - 1}^{k}$。
+
+第一段，我们可以任意选择一个元素，即在 $[1, m]$ 中选择一个元素，剩下的 $n - k - 1$ 个分段，只要确保每个分段的元素都不等于前一个分段的元素即可，因此剩下的每个分段都有 $m - 1$ 种选择，一共有 $m \times (m - 1)^{n - k - 1}$ 种选择。
+
+将上述两部分结合起来，我们可以得到答案为：
+
+$$
+C_{n - 1}^{k} \times m \times (m - 1)^{n - k - 1} \bmod (10^9 + 7)
+$$
+
+在代码实现上，我们可以预处理阶乘和逆元，使用快速幂计算组合数。
+
+忽略预处理的时间和空间，时间复杂度 $O(\log (n - k))$，空间复杂度 $O(1)$。
+
+## TypeScript 答案
+
+```ts
+const MX = 1e5 + 10;
+const MOD = BigInt(1e9 + 7);
+
+const f: bigint[] = Array(MX).fill(1n);
+const g: bigint[] = Array(MX).fill(1n);
+
+function qpow(a: bigint, k: number): bigint {
+    let res = 1n;
+    while (k !== 0) {
+        if ((k & 1) === 1) {
+            res = (res * a) % MOD;
+        }
+        a = (a * a) % MOD;
+        k >>= 1;
+    }
+    return res;
+}
+
+(function init() {
+    for (let i = 1; i < MX; ++i) {
+        f[i] = (f[i - 1] * BigInt(i)) % MOD;
+        g[i] = qpow(f[i], Number(MOD - 2n));
+    }
+})();
+
+function comb(m: number, n: number): bigint {
+    return (((f[m] * g[n]) % MOD) * g[m - n]) % MOD;
+}
+
+export function countGoodArrays(n: number, m: number, k: number): number {
+    const ans = (((comb(n - 1, k) * BigInt(m)) % MOD) * qpow(BigInt(m - 1), n - k - 1)) % MOD;
+    return Number(ans);
+}
+```
+
+题面与解法来源：[LeetCode Wiki · Doocs](https://github.com/doocs/leetcode/blob/2dd7e69d8815f946f1396285892a643343b461fe/solution/3400-3499/3405.Count%20the%20Number%20of%20Arrays%20with%20K%20Matching%20Adjacent%20Elements/README.md)。许可及改编说明见[来源说明](../../来源说明.md)。

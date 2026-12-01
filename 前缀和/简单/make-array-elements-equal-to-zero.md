@@ -1,0 +1,115 @@
+# 3354. 使数组元素等于零
+
+前缀和 · 简单　|　[力扣原题](https://leetcode.cn/problems/make-array-elements-equal-to-zero/)　|　[返回本类目录](../README.md)
+
+## 题目
+
+<p>给你一个整数数组&nbsp;<code>nums</code> 。</p>
+
+<p>开始时，选择一个满足 <code>nums[curr] == 0</code> 的起始位置&nbsp;<code>curr</code>&nbsp;，并选择一个移动 <strong>方向</strong>&nbsp;：向左或者向右。</p>
+
+<p>此后，你需要重复下面的过程：</p>
+
+<ul>
+    <li>如果&nbsp;<code>curr</code>&nbsp;超过范围&nbsp;<code>[0, n - 1]</code> ，过程结束。</li>
+    <li>如果&nbsp;<code>nums[curr] == 0</code> ，沿当前方向继续移动：如果向右移，则 <strong>递增</strong>&nbsp;<code>curr</code>&nbsp;；如果向左移，则 <strong>递减</strong>&nbsp;<code>curr</code>&nbsp;。</li>
+    <li>如果&nbsp;<code>nums[curr] &gt; 0</code>:
+    <ul>
+        <li>将&nbsp;<code>nums[curr]</code>&nbsp;减&nbsp;1 。</li>
+        <li><strong>反转</strong>&nbsp;移动方向（向左变向右，反之亦然）。</li>
+        <li>沿新方向移动一步。</li>
+    </ul>
+    </li>
+</ul>
+
+<p>如果在结束整个过程后，<code>nums</code>&nbsp;中的所有元素都变为 0 ，则认为选出的初始位置和移动方向 <strong>有效</strong>&nbsp;。</p>
+
+<p>返回可能的有效选择方案数目。</p>
+
+<p>&nbsp;</p>
+
+<p><b>示例 1：</b></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>nums = [1,0,2,0,3]</span></p>
+
+<p><span class="example-io"><b>输出：</b>2</span></p>
+
+<p><b>解释：</b></p>
+
+<p>可能的有效选择方案如下：</p>
+
+<ul>
+    <li>选择&nbsp;<code>curr = 3</code>&nbsp;并向左移动。
+    <ul>
+        <li><code>[1,0,2,<strong><u>0</u></strong>,3] -&gt; [1,0,<strong><u>2</u></strong>,0,3] -&gt; [1,0,1,<strong><u>0</u></strong>,3] -&gt; [1,0,1,0,<strong><u>3</u></strong>] -&gt; [1,0,1,<strong><u>0</u></strong>,2] -&gt; [1,0,<strong><u>1</u></strong>,0,2] -&gt; [1,0,0,<strong><u>0</u></strong>,2] -&gt; [1,0,0,0,<strong><u>2</u></strong>] -&gt; [1,0,0,<strong><u>0</u></strong>,1] -&gt; [1,0,<strong><u>0</u></strong>,0,1] -&gt; [1,<strong><u>0</u></strong>,0,0,1] -&gt; [<strong><u>1</u></strong>,0,0,0,1] -&gt; [0,<strong><u>0</u></strong>,0,0,1] -&gt; [0,0,<strong><u>0</u></strong>,0,1] -&gt; [0,0,0,<strong><u>0</u></strong>,1] -&gt; [0,0,0,0,<strong><u>1</u></strong>] -&gt; [0,0,0,0,0]</code>.</li>
+    </ul>
+    </li>
+    <li>选择&nbsp;<code>curr = 3</code>&nbsp;并向右移动。
+    <ul>
+        <li><code>[1,0,2,<strong><u>0</u></strong>,3] -&gt; [1,0,2,0,<strong><u>3</u></strong>] -&gt; [1,0,2,<strong><u>0</u></strong>,2] -&gt; [1,0,<strong><u>2</u></strong>,0,2] -&gt; [1,0,1,<strong><u>0</u></strong>,2] -&gt; [1,0,1,0,<strong><u>2</u></strong>] -&gt; [1,0,1,<strong><u>0</u></strong>,1] -&gt; [1,0,<strong><u>1</u></strong>,0,1] -&gt; [1,0,0,<strong><u>0</u></strong>,1] -&gt; [1,0,0,0,<strong><u>1</u></strong>] -&gt; [1,0,0,<strong><u>0</u></strong>,0] -&gt; [1,0,<strong><u>0</u></strong>,0,0] -&gt; [1,<strong><u>0</u></strong>,0,0,0] -&gt; [<strong><u>1</u></strong>,0,0,0,0] -&gt; [0,0,0,0,0].</code></li>
+    </ul>
+    </li>
+</ul>
+</div>
+
+<p><b>示例 2：</b></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>nums = [2,3,4,0,4,1,0]</span></p>
+
+<p><span class="example-io"><b>输出：</b>0</span></p>
+
+<p><b>解释：</b></p>
+
+<p>不存在有效的选择方案。</p>
+</div>
+
+<p>&nbsp;</p>
+
+<p><b>提示：</b></p>
+
+<ul>
+    <li><code>1 &lt;= nums.length &lt;= 100</code></li>
+    <li><code>0 &lt;= nums[i] &lt;= 100</code></li>
+    <li>至少存在一个元素&nbsp;<code>i</code>&nbsp;满足&nbsp;<code>nums[i] == 0</code> 。</li>
+</ul>
+
+## 解题思路
+
+**枚举 + 前缀和**
+
+从某个 $0$ 出发，遇到正数则减一并转向，问有多少起点与初始方向能使数组归零。 $n$ 允许线性枚举每个 $0$。
+
+过程等价于左右两侧的总和需要匹配：左右相等则可朝任一方向；相差 $1$ 时只能先走向较大的一侧。
+
+用前缀和 $l$ 与总和 $s$ 在一次遍历中判断每个 $0$，避免模拟每次移动。
+
+## 解题过程
+
+假设我们初始向左移动，遇到了一个非零元素，那么我们就需要将这个元素减一，然后改变移动方向，继续移动。
+
+因此，我们可以维护每个零值元素左侧的元素和 $l$，右侧元素的和 $s - l$。如果 $l = s - l$，即左侧元素和等于右侧元素和，那么我们可以选择当前零值元素，向左或向右移动，答案加 $2$；如果 $|l - (s - l)| = 1$，此时如果左侧元素和更大，那么我们可以选择当前零值元素，向左移动，答案加 $1$，如果右侧元素和更大，那么我们可以选择当前零值元素，向右移动，答案加 $1$。
+
+时间复杂度 $O(n)$，空间复杂度 $O(1)$。其中 $n$ 为数组长度。
+
+## TypeScript 答案
+
+```ts
+function countValidSelections(nums: number[]): number {
+    const s = nums.reduce((acc, x) => acc + x, 0);
+    let [ans, l] = [0, 0];
+    for (const x of nums) {
+        if (x) {
+            l += x;
+        } else if (l * 2 === s) {
+            ans += 2;
+        } else if (Math.abs(l * 2 - s) <= 1) {
+            ++ans;
+        }
+    }
+    return ans;
+}
+```
+
+题面与解法来源：[LeetCode Wiki · Doocs](https://github.com/doocs/leetcode/blob/2dd7e69d8815f946f1396285892a643343b461fe/solution/3300-3399/3354.Make%20Array%20Elements%20Equal%20to%20Zero/README.md)。许可及改编说明见[来源说明](../../来源说明.md)。
